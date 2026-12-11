@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    background-color: #FFF9FB;
+    color: #23141C;
+  }
+
+  h1, h2, h3, .font-story {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+/* Repeating diagonal MS GROUP watermark pattern */
+.ms-group-watermark {
+  background-color: #FFF9FB;
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(251, 146, 60, 0.14), transparent 48%),
+    radial-gradient(circle at 85% 10%, rgba(244, 114, 182, 0.16), transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='220' viewBox='0 0 320 220'%3E%3Cg transform='rotate(-24 160 110)'%3E%3Ctext x='24' y='115' font-family='Georgia, serif' font-size='32' font-weight='700' letter-spacing='6' fill='rgba(225, 29, 72, 0.065)'%3EMS GROUP%3C/text%3E%3Ctext x='74' y='140' font-family='sans-serif' font-size='10' font-weight='600' letter-spacing='5' fill='rgba(234, 88, 12, 0.06)'%3EUK HOSPITALITY%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+.editorial-dropcap::first-letter {
+  font-family: 'Playfair Display', Georgia, serif;
+  float: left;
+  font-size: 3.4rem;
+  line-height: 0.85;
+  padding-right: 0.65rem;
+  padding-top: 0.25rem;
+  color: #E11D48;
+  font-weight: 700;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(244, 63, 94, 0.22);
+  box-shadow: 0 18px 42px -16px rgba(225, 29, 72, 0.14), 0 8px 20px -10px rgba(244, 114, 182, 0.14);
+}
+
+/* Consistent Pink & Reddish Button Helpers */
+.btn-pink-red {
+  background: linear-gradient(135deg, #E11D48 0%, #EC4899 55%, #F97316 100%);
+  color: #FFFFFF;
+}
+.btn-pink-red:hover {
+  filter: brightness(1.06);
+}
+
+.btn-pink-soft {
+  background: linear-gradient(135deg, #FFE4EE 0%, #FFE4E6 100%);
+  border: 1px solid #FDA4AF;
+  color: #9F1239;
+}
+.btn-pink-soft:hover {
+  background: linear-gradient(135deg, #FECDD3 0%, #FBCFE8 100%);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF5F8;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(225, 29, 72, 0.45);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #E11D48;
+}
