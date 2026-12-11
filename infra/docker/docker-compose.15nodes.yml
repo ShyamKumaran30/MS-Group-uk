@@ -1,0 +1,104 @@
+# MS Group UK — 15-Server Cluster Topology Simulation
+# Nodes 1-2: NGINX LB | Nodes 3-8: Core API | Nodes 9-11: Real-time WS | Nodes 12-13: Redis | Nodes 14-15: Postgres
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: 4000
+  REDIS_URL: redis://redis-node-12:6379
+  DATABASE_PRIMARY_URL: postgresql://msadmin:ms_secret_pass@pg-node-14:5432/msgroup_uk
+  DATABASE_REPLICA_URL: postgresql://msadmin:ms_secret_pass@pg-node-15:5432/msgroup_uk
+  CLIENT_ORIGIN: https://msgroupuk.co.uk
+
+services:
+  # --- Nodes 1-2: Reverse Proxy / Load Balancers ---
+  nginx-node-01:
+    image: nginx:1.27-alpine
+    container_name: ms-lb-node-01
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-node-03
+      - rt-node-09
+
+  nginx-node-02:
+    image: nginx:1.27-alpine
+    container_name: ms-lb-node-02
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-node-03
+      - rt-node-09
+
+  # --- Nodes 3-8: Stateless Core API Workers ---
+  api-node-03:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.api }
+    environment: { <<: *api-env, NODE_ID: "api-node-03", NODE_ROLE: "core-api" }
+  api-node-04:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.api }
+    environment: { <<: *api-env, NODE_ID: "api-node-04", NODE_ROLE: "core-api" }
+  api-node-05:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.api }
+    environment: { <<: *api-env, NODE_ID: "api-node-05", NODE_ROLE: "core-api" }
+  api-node-06:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.api }
+    environment: { <<: *api-env, NODE_ID: "api-node-06", NODE_ROLE: "core-api" }
+  api-node-07:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.api }
+    environment: { <<: *api-env, NODE_ID: "api-node-07", NODE_ROLE: "core-api" }
+  api-node-08:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.api }
+    environment: { <<: *api-env, NODE_ID: "api-node-08", NODE_ROLE: "core-api" }
+
+  # --- Nodes 9-11: Real-Time Socket.io Microservices ---
+  rt-node-09:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.api }
+    command: ["node", "realtime.js"]
+    environment: { <<: *api-env, REALTIME_PORT: 4100, NODE_ID: "rt-node-09", NODE_ROLE: "realtime-ws" }
+  rt-node-10:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.api }
+    command: ["node", "realtime.js"]
+    environment: { <<: *api-env, REALTIME_PORT: 4100, NODE_ID: "rt-node-10", NODE_ROLE: "realtime-ws" }
+  rt-node-11:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile.api }
+    command: ["node", "realtime.js"]
+    environment: { <<: *api-env, REALTIME_PORT: 4100, NODE_ID: "rt-node-11", NODE_ROLE: "realtime-ws" }
+
+  # --- Nodes 12-13: Redis Cache & Pub/Sub Cluster ---
+  redis-node-12:
+    image: redis:7-alpine
+    container_name: ms-redis-primary-12
+    command: ["redis-server", "--appendonly", "yes"]
+
+  redis-node-13:
+    image: redis:7-alpine
+    container_name: ms-redis-replica-13
+    command: ["redis-server", "--replicaof", "redis-node-12", "6379"]
+    depends_on:
+      - redis-node-12
+
+  # --- Nodes 14-15: PostgreSQL Primary & Read Replica ---
+  pg-node-14:
+    image: postgres:16-alpine
+    container_name: ms-pg-primary-14
+    environment:
+      POSTGRES_USER: msadmin
+      POSTGRES_PASSWORD: ms_secret_pass
+      POSTGRES_DB: msgroup_uk
+    volumes:
+      - ../../backend/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+  pg-node-15:
+    image: postgres:16-alpine
+    container_name: ms-pg-replica-15
+    environment:
+      POSTGRES_USER: msadmin
+      POSTGRES_PASSWORD: ms_secret_pass
+      POSTGRES_DB: msgroup_uk
+    depends_on:
+      - pg-node-14
